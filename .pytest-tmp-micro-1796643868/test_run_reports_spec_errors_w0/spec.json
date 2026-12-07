@@ -1,1 +1,0 @@
-{"source": "orders.csv", "steps": [{"op": "filter", "where": "nope > 1"}]}

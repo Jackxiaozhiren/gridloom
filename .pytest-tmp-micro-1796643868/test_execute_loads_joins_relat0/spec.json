@@ -1,1 +1,0 @@
-{"source": "left.csv", "steps": [{"op": "join", "right": "right.csv", "left_on": "region", "right_on": "region"}]}

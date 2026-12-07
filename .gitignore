@@ -26,5 +26,5 @@ frontend/.vite/
 
 # Local working data
 data/
-.pytest-tmp/
+.pytest-tmp*/
 .workbuddy/

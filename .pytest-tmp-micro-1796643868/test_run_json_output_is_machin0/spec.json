@@ -1,1 +1,0 @@
-{"source": "orders.csv", "steps": [{"op": "select", "columns": ["region"]}, {"op": "distinct"}]}
