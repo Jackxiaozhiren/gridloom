@@ -285,3 +285,21 @@ def test_exporters_render_clean_python_notebook_and_html() -> None:
     assert "dropped 2 rows" in html
     assert "gridloom-data" in html
     assert "http://" not in html and "https://" not in html
+
+
+def test_sandbox_terminate_has_windows_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
+    from gridloom.core import sandbox
+
+    class FakeProcess:
+        killed = False
+
+        def poll(self) -> None:
+            return None
+
+        def kill(self) -> None:
+            self.killed = True
+
+    monkeypatch.setattr(sandbox, "_POSIX", False)
+    process = FakeProcess()
+    sandbox._terminate(process)  # type: ignore[arg-type]
+    assert process.killed is True

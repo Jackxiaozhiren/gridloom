@@ -25,6 +25,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+_POSIX = os.name == "posix"
+
 _DEFAULT_IMPORTS = (
     "__future__",
     "math",
@@ -178,9 +180,12 @@ class SandboxResult:
 def _terminate(process: subprocess.Popen[str]) -> None:
     if process.poll() is not None:
         return
+    if not _POSIX or not hasattr(os, "killpg"):
+        process.kill()
+        return
     try:
-        os.killpg(process.pid, signal.SIGKILL)
-    except (ProcessLookupError, PermissionError):
+        os.killpg(process.pid, getattr(signal, "SIGKILL", signal.SIGTERM))
+    except (ProcessLookupError, PermissionError, OSError):
         process.kill()
 
 
@@ -216,6 +221,16 @@ def run_python(
             "PYTHONIOENCODING": "utf-8",
         }
         process: subprocess.Popen[str] | None = None
+        popen_kwargs: dict[str, Any] = {
+            "cwd": folder,
+            "env": environment,
+            "stdout": subprocess.PIPE,
+            "stderr": subprocess.PIPE,
+            "text": True,
+        }
+        if _POSIX:
+            # Windows has no process groups; a plain process.kill() fallback is used.
+            popen_kwargs["start_new_session"] = True
         try:
             process = subprocess.Popen(
                 [
@@ -227,12 +242,7 @@ def run_python(
                     str(result_path),
                     payload,
                 ],
-                cwd=folder,
-                env=environment,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                text=True,
-                start_new_session=True,
+                **popen_kwargs,
             )
             stdout, stderr = process.communicate(timeout=active.timeout_seconds)
         except subprocess.TimeoutExpired:

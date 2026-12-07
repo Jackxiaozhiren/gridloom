@@ -1,0 +1,4 @@
+order_id,order_date,region,channel,product,quantity,unit_price,status
+1,2026-01-05,North,Direct,Loom Pro,2,249.0,paid
+2,2026-01-07,South,Partner,Loom Lite,5,89.0,paid
+3,2026-01-09,East,Online,Loom Pro,1,249.0,pending
