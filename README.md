@@ -15,9 +15,9 @@ real algorithms rather than produced by a language model.
   forecasting with conformal intervals, and LightGBM + TreeSHAP explanations.
 - **Library first** — the Python core imports and runs without FastAPI or React.
 
-> Implementation status: **Phase 1 (core data, DAG, guardrail, sandbox, export)**.
-> Later phases add the full statistics engine, agent layer and interactive
-> React workbench. Core coverage is 95% (524 statements in `src/gridloom/core`).
+> Implementation status: **Phase 2 (statistics, conformal forecasting, TreeSHAP)**.
+> The deterministic core remains available without a model. `stats/` coverage is 89%;
+> later phases add the agent orchestration layer and the interactive React workbench.
 
 ## 60-second start
 

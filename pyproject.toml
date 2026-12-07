@@ -88,6 +88,7 @@ testpaths = ["tests"]
 addopts = "-q"
 filterwarnings = [
   "ignore::starlette.exceptions.StarletteDeprecationWarning",
+  "ignore:LightGBM binary classifier with TreeExplainer shap values output has changed:UserWarning",
 ]
 
 [tool.coverage.run]
