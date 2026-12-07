@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/api.ts","./src/main.tsx","./src/vite-env.d.ts","./src/components/bars.tsx","./src/components/datatable.tsx","./src/components/resultview.tsx","./src/components/sidebar.tsx","./src/components/specpanel.tsx","./src/demo/datasets.ts","./src/demo/engine.test.ts","./src/demo/engine.ts","./src/demo/presets.ts"],"version":"5.9.3"}

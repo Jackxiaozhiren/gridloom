@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node / web
+node_modules/
+frontend/dist/
+frontend/dist-demo/
+frontend/node_modules/
+frontend/.vite/
+.env
+.env.local
+.env.*.local
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+
+# Local working data
+data/
+.pytest-tmp/
+.workbuddy/

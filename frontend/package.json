@@ -1,0 +1,41 @@
+{
+  "name": "gridloom-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Gridloom web client: edit specs, preview results, run the static demo.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:demo": "tsc --noEmit && vite build --mode demo --outDir dist-demo --emptyOutDir",
+    "preview": "vite preview --port 4173",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@duckdb/duckdb-wasm": "^1.29.0",
+    "@eslint/js": "^9.17.0",
+    "@playwright/test": "^1.49.0",
+    "@tanstack/react-table": "^8.20.5",
+    "@xyflow/react": "^12.3.5",
+    "autoprefixer": "^10.4.20",
+    "echarts": "^5.5.1",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "eslint": "^9.17.0",
+    "globals": "^15.14.0",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.6.3",
+    "typescript-eslint": "^8.18.0",
+    "vitest": "^2.1.8",
+    "vite": "^6.0.7"
+  }
+}

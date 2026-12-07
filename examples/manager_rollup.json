@@ -1,0 +1,25 @@
+{
+  "title": "Revenue by account manager",
+  "description": "Join region metadata, then roll revenue up to the manager.",
+  "source": "orders.csv",
+  "steps": [
+    {"op": "filter", "where": "status != 'refunded'"},
+    {"op": "derive", "name": "revenue", "expr": "quantity * unit_price"},
+    {
+      "op": "join",
+      "right": "regions.csv",
+      "left_on": "region",
+      "right_on": "region",
+      "how": "left"
+    },
+    {
+      "op": "aggregate",
+      "group_by": ["manager"],
+      "metrics": [
+        {"name": "revenue", "agg": "sum", "column": "revenue"},
+        {"name": "orders", "agg": "count"}
+      ]
+    },
+    {"op": "sort", "by": "revenue", "desc": true}
+  ]
+}

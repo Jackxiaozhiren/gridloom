@@ -1,0 +1,19 @@
+{
+  "title": "Revenue by region",
+  "description": "Paid orders only, rolled up by region.",
+  "source": "orders.csv",
+  "steps": [
+    {"op": "filter", "where": "status == 'paid'"},
+    {"op": "derive", "name": "revenue", "expr": "quantity * unit_price"},
+    {
+      "op": "aggregate",
+      "group_by": ["region"],
+      "metrics": [
+        {"name": "revenue", "agg": "sum", "column": "revenue"},
+        {"name": "orders", "agg": "count"},
+        {"name": "avg_order", "agg": "avg", "column": "revenue"}
+      ]
+    },
+    {"op": "sort", "by": "revenue", "desc": true}
+  ]
+}
