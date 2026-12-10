@@ -281,7 +281,8 @@ def fit_model(
     shap_matrix = _shap_matrix(
         explainer.shap_values(features), n, features.shape[1], task, class_index
     )
-    raw = _raw_predictions(final, features, task)[:, class_index]
+    raw_matrix = _raw_predictions(final, features, task)
+    raw = raw_matrix if task == "regression" else raw_matrix[:, class_index]
     probabilities_array: np.ndarray = (
         np.asarray(final.predict_proba(features), dtype=float)
         if task != "regression"
@@ -314,8 +315,12 @@ def fit_model(
         ),
         base_value=base_value,
         raw_predictions=tuple(float(value) for value in raw[:display_rows]),
-        probabilities=tuple(
-            tuple(float(value) for value in row) for row in probabilities_array[:display_rows]
+        probabilities=(
+            ()
+            if task == "regression"
+            else tuple(
+                tuple(float(value) for value in row) for row in probabilities_array[:display_rows]
+            )
         ),
         waterfall=waterfall,
         leakage_warnings=warnings,

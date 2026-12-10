@@ -179,3 +179,68 @@ def test_conformal_interval_supports_both_targets(coverage: float) -> None:
     result = forecast(series, season_length=12, coverage=coverage)
     assert result.empirical_coverage >= coverage - 0.10
     print(f"COVERAGE target={coverage:.2f} observed={result.empirical_coverage:.3f}")
+
+
+def test_treeshap_regression_conservation_and_signal() -> None:
+    rng = np.random.default_rng(31)
+    n = 180
+    strong = rng.normal(size=n)
+    weak = rng.normal(size=n)
+    target = 2.5 * strong - 1.2 * weak + rng.normal(0, 0.2, n)
+    result = fit_model({"strong": strong, "weak": weak, "target": target}, "target", folds=5)
+    errors = [
+        abs(result.base_value + sum(row) - raw)
+        for row, raw in zip(result.shap_values, result.raw_predictions, strict=False)
+    ]
+    assert result.task == "regression"
+    assert max(errors) < 1e-4
+    assert result.global_importance[0].feature == "strong"
+    assert result.probabilities == ()
+    print(f"\nREGRESSION_SHAP max_err={max(errors):.2e} top={result.global_importance[0].feature}")
+
+
+def test_treeshap_multiclass_dimensions_and_conservation() -> None:
+    rng = np.random.default_rng(37)
+    n = 180
+    first = rng.normal(size=n)
+    second = rng.normal(size=n)
+    target = (first + second > 0).astype(int) + (first * second > 1).astype(int)
+    result = fit_model({"first": first, "second": second, "target": target}, "target", folds=5)
+    errors = [
+        abs(result.base_value + sum(row) - raw)
+        for row, raw in zip(result.shap_values, result.raw_predictions, strict=False)
+    ]
+    assert result.task == "multiclass"
+    assert len(set(target.tolist())) == 3
+    assert len(result.probabilities[0]) == 3
+    assert max(errors) < 1e-4
+    assert len(result.feature_names) == 2
+    print(
+        f"MULTICLASS_SHAP max_err={max(errors):.2e} classes={len(result.probabilities[0])} "
+        f"class_index={result.class_index}"
+    )
+
+
+def test_conformal_interval_width_is_monotonic() -> None:
+    rng = np.random.default_rng(3)
+    timeline = np.arange(240)
+    series = 10 + 0.05 * timeline + 5 * np.sin(2 * np.pi * timeline / 12) + rng.normal(0, 0.7, 240)
+    narrow = forecast(series, season_length=12, coverage=0.90)
+    wide = forecast(series, season_length=12, coverage=0.95)
+    assert wide.mean_interval_width >= narrow.mean_interval_width
+    assert wide.selected_model == narrow.selected_model
+    print(
+        f"CONFORMAL_MONOTONIC width90={narrow.mean_interval_width:.4f} "
+        f"width95={wide.mean_interval_width:.4f}"
+    )
+
+
+def test_large_sample_heteroscedasticity_falls_back_to_welch() -> None:
+    rng = np.random.default_rng(19)
+    left = rng.normal(0, 1, 6000)
+    right = rng.normal(0, 3, 6000)
+    result = compare_two_samples(left, right)
+    assert result.name == "welch_t"
+    assert "Levene p=0" in result.reason
+    assert result.n_a == 6000 and result.n_b == 6000
+    print(f"HETEROSCEDASTIC fallback={result.name} Levene rejected")
