@@ -15,9 +15,10 @@ real algorithms rather than produced by a language model.
   forecasting with conformal intervals, and LightGBM + TreeSHAP explanations.
 - **Library first** — the Python core imports and runs without FastAPI or React.
 
-> Implementation status: **Phase 2 (statistics, conformal forecasting, TreeSHAP)**.
-> The deterministic core remains available without a model. `stats/` coverage is 89%;
-> later phases add the agent orchestration layer and the interactive React workbench.
+> Implementation status: **Phase 3 (LLM agent, self-healing DAG, REST/WebSocket)**.
+> The deterministic core remains available without a model; zero-LLM mode proposes
+> rule-based DAGs offline. Later phases add the interactive React workbench and
+> DuckDB-WASM static demo.
 
 ## 60-second start
 

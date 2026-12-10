@@ -134,12 +134,13 @@ def test_upload_rejects_unsupported_extension(client):
         "/api/datasets", files={"file": ("note.pdf", b"hello", "application/pdf")}
     )
     assert response.status_code == 400
-    assert "unsupported upload type" in response.json()["error"]["message"]
+    assert "unsupported dataset format" in response.json()["error"]["message"]
 
 
-def test_plan_requires_a_model(client):
+def test_plan_uses_deterministic_offline_mode(client):
     response = client.post("/api/plan", json={"dataset": "orders", "question": "revenue by region"})
-    assert response.status_code == 503
-    error = response.json()["error"]
-    assert error["code"] == "llm_error"
-    assert "GRIDLOOM_LLM_PROVIDER" in error["message"]
+    assert response.status_code == 200
+    body = response.json()
+    assert body["plan"]["provider"] == "none"
+    assert body["plan"]["nodes"][0]["op"] == "sql"
+    assert body["result"]["node_order"]

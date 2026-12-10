@@ -1,0 +1,19 @@
+{
+  "engine_version": "0.2.0.dev0",
+  "files": {
+    "credit_default": {
+      "bytes": 32006,
+      "sha256": "05b3cbe9a9917b61dba4add0630c7e1d3020b21920582efbde462ae405dfff8f"
+    },
+    "ecommerce_orders": {
+      "bytes": 154419,
+      "sha256": "a3100cd66526e2ca3e8feb27d7b94a5efe8cd962452bc8936236ee5cc3f62516"
+    },
+    "saas_retention": {
+      "bytes": 37220,
+      "sha256": "d3c446317227eb7fd1f5b5cdd56139c197f245d9f1f95aa1fb47d4f0df73556c"
+    }
+  },
+  "generator": "scripts/build_demo_snapshots.py",
+  "reproduce_command": "uv run python scripts/build_demo_snapshots.py"
+}

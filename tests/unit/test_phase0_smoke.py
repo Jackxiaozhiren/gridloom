@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -18,7 +19,6 @@ from gridloom.core import (
     to_python_script,
     write_python_script,
 )
-from gridloom.errors import LLMError
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -90,14 +90,14 @@ def test_export_script_is_executable(tmp_path: Path) -> None:
 
 def test_agent_planner_parses_dag_document() -> None:
     dag = plan_from_json(
-        '{"nodes":[{"id":"load","op":"load_csv"},'
-        '{"id":"sql","op":"query","params":{"sql":"SELECT 1"}}],'
-        '"edges":[{"source":"load","target":"sql"}]}'
+        '{"nodes":[{"id":"load","op":"sql","kind":"clean","sql":"SELECT 1"},'
+        '{"id":"aggregate","op":"sql","kind":"aggregate","sql":"SELECT 2"}],'
+        '"edges":[{"source":"load","target":"aggregate"}]}'
     )
-    assert dag.topo_order() == ("load", "sql")
-    assert dag.nodes[1].params["sql"] == "SELECT 1"
+    assert dag.topo_order() == ("load", "aggregate")
+    assert dag.nodes[1].params["sql"] == "SELECT 2"
 
 
-def test_zero_llm_mode_is_explicit() -> None:
-    with pytest.raises(LLMError, match="no language model"):
-        NullLLMClient().complete("draft a DAG")
+def test_zero_llm_mode_is_deterministic() -> None:
+    payload = NullLLMClient().complete("draft a DAG")
+    assert json.loads(payload)["nodes"][0]["op"] == "sql"

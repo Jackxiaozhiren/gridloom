@@ -21,7 +21,7 @@ from .errors import ConfigError
 
 ENV_PREFIX = "GRIDLOOM_"
 
-LLM_PROVIDERS = ("none", "openai", "ollama", "compatible")
+LLM_PROVIDERS = ("none", "openai", "ollama", "anthropic", "gemini", "compatible")
 DEFAULT_PORTS = {"api": 8000, "web": 5173}
 
 
@@ -98,6 +98,14 @@ class Settings:
         if self.llm_provider == "ollama":
             base = self.llm_base_url or f"{self.ollama_host.rstrip('/')}/v1"
             return f"{base.rstrip('/')}/chat/completions"
+        if self.llm_provider == "anthropic":
+            base = (self.llm_base_url or "https://api.anthropic.com/v1").rstrip("/")
+            return f"{base}/messages"
+        if self.llm_provider == "gemini":
+            base = (self.llm_base_url or "https://generativelanguage.googleapis.com/v1beta").rstrip(
+                "/"
+            )
+            return f"{base}/models/{self.llm_model}:generateContent"
         if self.llm_provider == "compatible":
             if not self.llm_base_url:
                 raise ConfigError(
@@ -112,6 +120,8 @@ class Settings:
             return False
         if self.llm_provider == "ollama":
             return True
+        if self.llm_provider == "none":
+            return False
         return bool(self.llm_api_key)
 
     def public(self) -> dict[str, Any]:

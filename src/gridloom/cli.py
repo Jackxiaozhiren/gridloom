@@ -14,9 +14,11 @@ from typing import Any
 from . import __version__
 from .bench import format_bench, run_bench
 from .config import DEFAULT_PORTS, ENV_PREFIX, Settings, load_settings
+from .core import ExportBundle, write_report
 from .engine.pipeline import RunResult, execute
 from .errors import GridloomError
 from .io import to_markdown, write_table
+from .stats import compare_two_samples, fit_model, forecast, profile_records
 
 EXIT_ERROR = 2
 
@@ -58,6 +60,19 @@ def _build_parser() -> argparse.ArgumentParser:
         help="fail on arithmetic/type errors instead of yielding null",
     )
     run.add_argument("--max-rows", type=int, default=None, help="refuse inputs larger than this")
+    run.add_argument(
+        "--report",
+        choices=["py", "ipynb", "html"],
+        help="also export a standalone report in this format",
+    )
+    run.add_argument("--title", default="Gridloom report", help="report title")
+    run.add_argument(
+        "--analysis",
+        choices=["profile", "hypothesis", "forecast", "model"],
+        help="run one real statistical analysis before exporting",
+    )
+    run.add_argument("--target", help="target/value column for --analysis")
+    run.add_argument("--group", help="group column for hypothesis analysis")
 
     bench = sub.add_parser("bench", help="run the built-in performance suites")
     bench.add_argument(
@@ -108,6 +123,68 @@ def _print_stats(result: RunResult) -> None:
     )
 
 
+def _sql_literal(value: Any) -> str:
+    if value is None:
+        return "NULL"
+    if isinstance(value, bool):
+        return "TRUE" if value else "FALSE"
+    if isinstance(value, (int, float)):
+        return repr(value)
+    return "'" + str(value).replace("'", "''") + "'"
+
+
+def _statements_from_rows(table: Any, limit: int = 20) -> list[str]:
+    columns = list(table.columns)
+    records = table.rows[:limit]
+    if not columns or not records:
+        return ["SELECT 1 AS status"]
+    names = ", ".join(f'"{name}"' for name in columns)
+    tuples = ",\n".join(
+        "(" + ", ".join(_sql_literal(row.get(name)) for name in columns) + ")" for row in records
+    )
+    return [
+        f"CREATE TABLE result AS SELECT * FROM (VALUES\n{tuples}\n) AS t({names})",
+        "SELECT * FROM result",
+    ]
+
+
+def _run_analysis(args: argparse.Namespace, table: Any) -> dict[str, Any]:
+    columns = {name: [row.get(name) for row in table.rows] for name in table.columns}
+    if args.analysis == "profile":
+        return profile_records(columns).as_dict()
+    if args.analysis == "hypothesis":
+        if not args.target or not args.group:
+            raise GridloomError("--analysis hypothesis needs --target and --group")
+        groups: dict[str, list[float]] = {}
+        for row in table.rows:
+            value = row.get(args.target)
+            if isinstance(value, (int, float)) and not isinstance(value, bool):
+                groups.setdefault(str(row.get(args.group)), []).append(float(value))
+        if len(groups) != 2:
+            raise GridloomError("hypothesis analysis needs exactly two groups")
+        pair = list(groups.values())
+        result = compare_two_samples(pair[0], pair[1])
+        return {
+            "name": result.name,
+            "p_value": result.p_value,
+            "effect_size": result.effect_size,
+            "ci": [result.ci_low, result.ci_high],
+        }
+    if not args.target:
+        raise GridloomError(f"--analysis {args.analysis} needs --target")
+    values = [value for value in columns[args.target] if isinstance(value, (int, float))]
+    if not values:
+        raise GridloomError(f"column {args.target!r} has no numeric values")
+    if args.analysis == "forecast":
+        outcome = forecast([float(value) for value in values])
+        return {
+            "selected_model": outcome.selected_model,
+            "scores": outcome.score_table(),
+            "coverage": outcome.empirical_coverage,
+        }
+    return fit_model(columns, args.target).as_dict()
+
+
 def _cmd_run(args: argparse.Namespace) -> int:
     raw = _read_spec(args.spec)
     base_dir = Path.cwd() if args.spec == "-" else Path(args.spec).expanduser().resolve().parent
@@ -119,7 +196,13 @@ def _cmd_run(args: argparse.Namespace) -> int:
         strict=args.strict,
     )
 
-    if args.output:
+    report_suffixes = {".py", ".ipynb", ".html"}
+    is_report_output = (
+        args.report and Path(args.output).suffix.lower() in report_suffixes
+        if args.output
+        else False
+    )
+    if args.output and not is_report_output:
         path = write_table(result.table, args.output, args.format)
         print(f"wrote {result.row_count} rows to {path}")
     elif args.json:
@@ -147,6 +230,28 @@ def _cmd_run(args: argparse.Namespace) -> int:
         for warning in result.warnings:
             print(f"warning: {warning}", file=sys.stderr)
 
+    if args.analysis:
+        print(json.dumps(_run_analysis(args, result.table), ensure_ascii=False, indent=2))
+
+    if args.report:
+        suffix = Path(args.output).suffix.lower() if args.output else ""
+        target = (
+            Path(args.output)
+            if suffix in {".py", ".ipynb", ".html"}
+            else Path.cwd() / f"gridloom-report.{args.report}"
+        )
+        bundle = ExportBundle(
+            title=args.title,
+            statements=tuple(_statements_from_rows(result.table)),
+            audit_log=(
+                f"input rows: {result.input_rows}",
+                f"output rows: {result.row_count}",
+                f"steps: {', '.join(timing.op for timing in result.timings)}",
+            ),
+        )
+        written = write_report(target, bundle)
+        print(f"wrote report to {written}")
+
     if args.stats:
         _print_stats(result)
     return 0
@@ -161,8 +266,8 @@ def _cmd_serve(args: argparse.Namespace) -> int:
         print(f"llm: {settings.llm_provider}/{settings.llm_model}")
     else:
         print(
-            f"llm: not configured (set {ENV_PREFIX}LLM_PROVIDER to enable "
-            "natural-language planning)"
+            f"llm: deterministic offline mode ({ENV_PREFIX}LLM_PROVIDER=none); "
+            "set a provider to enable model-driven planning"
         )
     if args.reload:
         os.environ[ENV_PREFIX + "HOST"] = settings.host
@@ -182,6 +287,7 @@ def _cmd_serve(args: argparse.Namespace) -> int:
 
 
 def _cmd_bench(args: argparse.Namespace) -> int:
+    print("bench: Phase 5 will add the full multi-model evaluation suite")
     try:
         payload = run_bench(
             rows=args.rows,

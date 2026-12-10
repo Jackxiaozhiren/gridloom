@@ -74,3 +74,36 @@ def test_version_flag_exits_cleanly(capsys):
         main(["--version"])
     assert excinfo.value.code == 0
     assert "gridloom" in capsys.readouterr().out
+
+
+def test_run_exports_offline_report_and_analysis(tmp_path, capsys):
+    spec = write_spec(tmp_path, [{"op": "limit", "n": 3}])
+    report = tmp_path / "report.html"
+    code = main(
+        [
+            "run",
+            str(spec),
+            "--report",
+            "html",
+            "--output",
+            str(report),
+            "--analysis",
+            "profile",
+            "--title",
+            "CLI report",
+        ]
+    )
+    out = capsys.readouterr().out
+    assert code == 0
+    assert report.exists()
+    text = report.read_text(encoding="utf-8")
+    assert "CLI report" in text
+    assert "input rows: 30" in text
+    assert '"rows": 3' in out
+
+
+def test_bench_entrypoint_reserves_phase5(capsys):
+    code = main(["bench", "--rows", "200", "--repeat", "1", "--warmup", "0"])
+    out = capsys.readouterr().out
+    assert code == 0
+    assert "Phase 5" in out

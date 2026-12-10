@@ -11,6 +11,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import Any
 
+import warnings
+
 import numpy as np
 from scipy import stats as scipy_stats
 
@@ -72,8 +74,8 @@ def _normality(values: np.ndarray, alpha: float) -> tuple[bool, str]:
     n = values.size
     if n < 3:
         return False, "fewer than three observations"
-    if np.std(values) == 0:
-        return False, "constant sample"
+    if np.unique(values).size < 3:
+        return False, "fewer than three distinct values"
     if n > 5000:
         result = scipy_stats.normaltest(values)
         skew = float(scipy_stats.skew(values, bias=False))
@@ -84,14 +86,22 @@ def _normality(values: np.ndarray, alpha: float) -> tuple[bool, str]:
             f"D'Agostino p={result.pvalue:.3g}, skew={skew:.2f}, kurt={kurt:.2f} "
             f"(CLT fallback applied for n={n})"
         )
-    result = scipy_stats.shapiro(values)
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always", RuntimeWarning)
+        result = scipy_stats.shapiro(values)
+    if caught:
+        return False, "Shapiro-Wilk numerically unstable for tied/discrete values"
     return bool(result.pvalue > alpha), f"Shapiro-Wilk p={result.pvalue:.3g} (n={n})"
 
 
 def _equal_variance(a: np.ndarray, b: np.ndarray, alpha: float) -> tuple[bool, str]:
     if min(a.size, b.size) < 3:
         return False, "variance check unavailable for tiny samples"
-    result = scipy_stats.levene(a, b)
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always", RuntimeWarning)
+        result = scipy_stats.levene(a, b)
+    if caught:
+        return False, "Levene numerically unstable for tied/discrete values"
     return bool(result.pvalue > alpha), f"Levene p={result.pvalue:.3g}"
 
 
