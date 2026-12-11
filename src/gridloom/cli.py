@@ -74,10 +74,18 @@ def _build_parser() -> argparse.ArgumentParser:
     run.add_argument("--target", help="target/value column for --analysis")
     run.add_argument("--group", help="group column for hypothesis analysis")
 
-    bench = sub.add_parser("bench", help="run the built-in performance suites")
+    bench = sub.add_parser("bench", help="run the 1,000-task benchmark or performance suites")
     bench.add_argument(
-        "--rows", type=int, default=50_000, help="synthetic dataset size (default 50000)"
+        "--mode",
+        choices=["offline", "llm", "perf"],
+        default="offline",
+        help="offline deterministic baseline, LLM batch mode, or perf suites",
     )
+    bench.add_argument("--limit", type=int, default=None, help="run only the first N tasks")
+    bench.add_argument("--resume", action="store_true", help="resume LLM JSONL runs")
+    bench.add_argument("--models", default="", help="provider:model list for --mode llm")
+    bench.add_argument("--output", type=Path, default=Path("benchmarks/results"))
+    bench.add_argument("--rows", type=int, default=50_000, help="perf mode synthetic dataset size")
     bench.add_argument(
         "--repeat", type=int, default=3, help="timed repetitions per suite (default 3)"
     )
@@ -287,7 +295,23 @@ def _cmd_serve(args: argparse.Namespace) -> int:
 
 
 def _cmd_bench(args: argparse.Namespace) -> int:
-    print("bench: Phase 5 will add the full multi-model evaluation suite")
+    if args.mode in {"offline", "llm"}:
+        from benchmarks.run_benchmark import print_offline_summary, run_llm, run_offline
+
+        if args.mode == "offline":
+            summary = run_offline(args.limit, output_dir=args.output)
+            print_offline_summary(summary)
+            return 0
+        models = [item.strip() for item in args.models.split(",") if item.strip()]
+        if not models:
+            raise GridloomError("--mode llm requires --models provider:model")
+        run_llm(
+            models,
+            args.limit,
+            resume=args.resume,
+            output_dir=args.output,
+        )
+        return 0
     try:
         payload = run_bench(
             rows=args.rows,

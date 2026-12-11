@@ -6161,7 +6161,8 @@
         "skewness": null,
         "unique_ratio": 1.0,
         "warnings": [
-          "applicant_id: near-unique key (100.0%), likely identifier"
+          "applicant_id: near-unique key (100.0%), likely identifier",
+          "applicant_id: Cramer's V=1.0000 with target (leakage risk)"
         ]
       },
       {
@@ -6261,6 +6262,7 @@
     "rows": 4000,
     "warnings": [
       "applicant_id: near-unique key (100.0%), likely identifier",
+      "applicant_id: Cramer's V=1.0000 with target (leakage risk)",
       "income: Cramer's V=0.9957 with target (leakage risk)"
     ]
   },

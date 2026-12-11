@@ -16,6 +16,8 @@ frontend/dist-demo/
 frontend/node_modules/
 frontend/.vite/
 frontend/test-results/
+frontend/public-demo/demo/wasm/manifest.json
+frontend/public-demo/demo/wasm/*.wasm.part*
 frontend/playwright-report/
 .env
 .env.local
@@ -27,6 +29,7 @@ frontend/playwright-report/
 .vscode/
 
 # Local working data
-data/
+benchmarks/results/
+/data/
 .pytest-tmp*/
 .workbuddy/

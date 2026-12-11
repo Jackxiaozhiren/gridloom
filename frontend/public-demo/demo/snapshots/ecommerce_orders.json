@@ -12246,7 +12246,8 @@
         "skewness": -0.002139287271874184,
         "unique_ratio": 0.975609756097561,
         "warnings": [
-          "order_id: near-unique key (97.6%), likely identifier"
+          "order_id: near-unique key (97.6%), likely identifier",
+          "order_id: Cramer's V=1.0000 with target (leakage risk)"
         ]
       },
       {
@@ -12372,6 +12373,7 @@
     "rows": 4100,
     "warnings": [
       "order_id: near-unique key (97.6%), likely identifier",
+      "order_id: Cramer's V=1.0000 with target (leakage risk)",
       "status: Cramer's V=1.0000 with target (leakage risk)"
     ]
   },

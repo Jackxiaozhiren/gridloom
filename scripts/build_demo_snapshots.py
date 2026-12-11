@@ -27,8 +27,8 @@ from gridloom.stats import compare_groups, compare_two_samples, fit_model, forec
 
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLE_DIR = ROOT / "src" / "gridloom" / "data" / "samples"
-OUTPUT_DIR = ROOT / "frontend" / "src" / "demo" / "snapshots"
-PARQUET_DIR = ROOT / "frontend" / "public" / "demo"
+OUTPUT_DIR = ROOT / "frontend" / "public-demo" / "demo" / "snapshots"
+PARQUET_DIR = ROOT / "frontend" / "public-demo" / "demo"
 REPRODUCE = "uv run python scripts/build_demo_snapshots.py"
 
 
@@ -189,9 +189,12 @@ def build_snapshots(out_dir: Path = OUTPUT_DIR) -> tuple[dict[str, Path], dict[s
         },
     }
     manifest_path = out_dir / "manifest.json"
-    manifest_path.write_text(
-        json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=2), encoding="utf-8"
-    )
+    manifest_text = json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=2)
+    manifest_path.write_text(manifest_text, encoding="utf-8")
+    if out_dir.resolve() == OUTPUT_DIR.resolve():
+        (ROOT / "frontend" / "src" / "demo" / "manifest.json").write_text(
+            manifest_text, encoding="utf-8"
+        )
     written["manifest"] = manifest_path
     return written, manifest
 

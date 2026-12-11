@@ -1,0 +1,40 @@
+{
+  "engine_version": "0.2.0.dev0",
+  "files": {
+    "credit_default": {
+      "bytes": 166611,
+      "sha256": "71ccec491fb917a5c617fdbe256af8782bf66c84dc8992bb89919c9095de3586"
+    },
+    "ecommerce_orders": {
+      "bytes": 219940,
+      "sha256": "f8ae319bd7d0dc2e3f49d51311415c3902cefec7a6f4394ca7fb2151249a41aa"
+    },
+    "saas_retention": {
+      "bytes": 174431,
+      "sha256": "ce40ec91e55b68db3e7cac5dbdc7aca0f799450997f8eb8558266b2873c6ecf0"
+    }
+  },
+  "generator": "scripts/build_demo_snapshots.py",
+  "parquet_files": {
+    "credit_default": {
+      "bytes": 63636,
+      "path": "demo/credit_default.parquet",
+      "rows": 4000,
+      "sha256": "72ccf556706d1c9b47e0f6ad5346a198449f3c4555fb4a2261c4ff4ba0b64530"
+    },
+    "ecommerce_orders": {
+      "bytes": 52545,
+      "path": "demo/ecommerce_orders.parquet",
+      "rows": 4100,
+      "sha256": "560c2ab2a748475b8e7010d9b0c4ed6817ac2faea625bc31212807cc446beef5"
+    },
+    "saas_retention": {
+      "bytes": 19080,
+      "path": "demo/saas_retention.parquet",
+      "rows": 4000,
+      "sha256": "481ce78d809f8af08751cbc5d1932fb3b92da30bd0c18a655eccdedd26d48113"
+    }
+  },
+  "reproduce_command": "uv run python scripts/build_demo_snapshots.py",
+  "target_coverage": 0.9
+}

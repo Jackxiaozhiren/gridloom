@@ -13,8 +13,8 @@ import {
   profileTable,
   query,
   registerUpload,
-} from "./engine/wasmDuckdb";
-import { DEMO_DATASETS, manifest, snapshotFor } from "./demo/loadSnapshots";
+} from "@wasm-engine";
+import { DEMO_DATASETS, loadSnapshot, manifest } from "./demo/loadSnapshots";
 import type {
   AuditEntry,
   DagNodeModel,
@@ -172,7 +172,8 @@ export default function App() {
           nextProfile = await profileTable(id);
           nextTable = await query(`SELECT * FROM "${id}" LIMIT 5000`);
           nextTable.profile = nextProfile;
-          setSnapshot(snapshotFor(id));
+          const nextSnapshot = await loadSnapshot(id);
+          setSnapshot(nextSnapshot);
           setLiveTest(null);
           setLiveForecast(null);
           log(`DuckDB-WASM loaded ${id}.parquet in browser`, "success");
@@ -196,7 +197,8 @@ export default function App() {
         setProfile(nextProfile);
         setNodes(defaultNodes(STATIC ? id : "dataset", nextTable.columns));
         nextProfile.warnings.forEach((warning) => log(warning, "warn"));
-        snapshotFor(id)?.model.leakage_warnings.forEach((warning) => log(warning, "warn"));
+        const loaded = STATIC ? await loadSnapshot(id) : null;
+        loaded?.model.leakage_warnings.forEach((warning) => log(warning, "warn"));
       } catch (error) {
         log((error as Error).message, "error");
       } finally {

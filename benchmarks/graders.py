@@ -59,3 +59,28 @@ def score_guardrail(report: GuardrailReport, expected_allowed: bool) -> float:
 def score_test_selection(result: TestResult, expected_name: str) -> float:
     """Return 1.0 when the selected test matches the reference choice."""
     return 1.0 if result.name == expected_name else 0.0
+
+
+def score_significance(p_value: float, expected_significant: bool, alpha: float = 0.05) -> float:
+    return 1.0 if (p_value < alpha) == expected_significant else 0.0
+
+
+def score_top_feature(actual: str, expected: str) -> float:
+    return 1.0 if actual == expected else 0.0
+
+
+def score_coverage(actual: float, minimum: float) -> float:
+    return 1.0 if actual >= minimum else 0.0
+
+
+def score_warning(actual: bool, expected: bool) -> float:
+    return 1.0 if actual == expected else 0.0
+
+
+def score_profile_warnings(warnings: Sequence[str], expected: Sequence[str]) -> float:
+    if not expected:
+        return 0.0
+    matched = sum(
+        1 for token in expected if any(token.lower() in warning.lower() for warning in warnings)
+    )
+    return matched / len(expected)

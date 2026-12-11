@@ -7,13 +7,14 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "build:demo": "tsc --noEmit && vite build --mode demo --outDir dist-demo --emptyOutDir",
+    "build:demo": "node scripts/prepare-demo-assets.mjs && tsc --noEmit && vite build --mode demo --outDir dist-demo --emptyOutDir",
     "preview": "vite preview --port 4173",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
     "e2e": "playwright test",
-    "preview:demo": "vite preview --port 4173 --outDir dist-demo"
+    "preview:demo": "vite preview --port 4173 --outDir dist-demo",
+    "check:pages": "node scripts/check-pages-size.mjs dist-demo"
   },
   "dependencies": {
     "react": "^19.0.0",

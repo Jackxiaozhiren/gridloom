@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import * as echarts from "echarts";
+import { BarChart, LineChart, ScatterChart } from "echarts/charts";
+import { GridComponent, TooltipComponent } from "echarts/components";
+import * as echarts from "echarts/core";
+import { CanvasRenderer } from "echarts/renderers";
+import type { EChartsOption } from "echarts";
+
+echarts.use([BarChart, LineChart, ScatterChart, GridComponent, TooltipComponent, CanvasRenderer]);
 import type { Snapshot, TestResultData } from "../types";
 
 interface Props {
@@ -8,7 +14,7 @@ interface Props {
   liveForecast?: Snapshot["forecast"]["result"] | null;
 }
 
-function Chart({ option, height }: { option: echarts.EChartsOption; height: number }) {
+function Chart({ option, height }: { option: EChartsOption; height: number }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!ref.current) return;
@@ -65,7 +71,7 @@ export function ChartPanel({ snapshot, liveTest, liveForecast }: Props) {
   }, [liveTest, snapshot]);
   const forecast = liveForecast ?? snapshot?.forecast.result ?? null;
 
-  const forecastOption = useMemo<echarts.EChartsOption>(() => {
+  const forecastOption = useMemo<EChartsOption>(() => {
     const points = forecast?.points ?? [];
     const actual = points.map((point) => point.actual);
     const predicted = points.map((point) => point.predicted);
@@ -116,7 +122,7 @@ export function ChartPanel({ snapshot, liveTest, liveForecast }: Props) {
     };
   }, [forecast]);
 
-  const importanceOption = useMemo<echarts.EChartsOption>(() => {
+  const importanceOption = useMemo<EChartsOption>(() => {
     const items = [...(snapshot?.model.global_importance ?? [])].reverse().slice(0, 10);
     return {
       grid: { left: 128, right: 24, top: 8, bottom: 20 },
@@ -133,7 +139,7 @@ export function ChartPanel({ snapshot, liveTest, liveForecast }: Props) {
     };
   }, [snapshot]);
 
-  const beeswarmOption = useMemo<echarts.EChartsOption>(() => {
+  const beeswarmOption = useMemo<EChartsOption>(() => {
     const model = snapshot?.model;
     if (!model) return {};
     const features = model.feature_names.slice(0, 8);
@@ -159,7 +165,7 @@ export function ChartPanel({ snapshot, liveTest, liveForecast }: Props) {
     };
   }, [snapshot]);
 
-  const waterfallOption = useMemo<echarts.EChartsOption>(() => {
+  const waterfallOption = useMemo<EChartsOption>(() => {
     const model = snapshot?.model;
     if (!model) return {};
     const row = model.shap_values[sample] ?? [];

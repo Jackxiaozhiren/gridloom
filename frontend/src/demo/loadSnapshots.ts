@@ -1,16 +1,7 @@
-import credit from "../demo/snapshots/credit_default.json";
-import ecommerce from "../demo/snapshots/ecommerce_orders.json";
-import manifestJson from "../demo/snapshots/manifest.json";
-import saas from "../demo/snapshots/saas_retention.json";
+import manifestJson from "./manifest.json";
 import type { Manifest, Snapshot } from "../types";
 
 export const manifest = manifestJson as Manifest;
-
-export const SNAPSHOTS: Record<string, Snapshot> = {
-  ecommerce_orders: ecommerce as Snapshot,
-  credit_default: credit as Snapshot,
-  saas_retention: saas as Snapshot,
-};
 
 export const DEMO_DATASETS = [
   {
@@ -33,6 +24,8 @@ export const DEMO_DATASETS = [
   },
 ] as const;
 
-export function snapshotFor(id: string): Snapshot | null {
-  return SNAPSHOTS[id] ?? null;
+export async function loadSnapshot(id: string): Promise<Snapshot | null> {
+  const response = await fetch(`${import.meta.env.BASE_URL}demo/snapshots/${id}.json`);
+  if (!response.ok) return null;
+  return (await response.json()) as Snapshot;
 }

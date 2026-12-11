@@ -626,8 +626,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             },
         )
 
-    dist = Path(os.environ.get("GRIDLOOM_STATIC_DIR", "frontend/dist")).expanduser()
-    if dist.is_dir():
+    configured = os.environ.get("GRIDLOOM_STATIC_DIR")
+    candidates = [
+        Path(configured).expanduser() if configured else None,
+        Path(__file__).resolve().parent.parent / "web_dist",
+        Path("frontend/dist"),
+    ]
+    dist = next((path for path in candidates if path is not None and path.is_dir()), None)
+    if dist is not None:
         app.mount("/", StaticFiles(directory=dist, html=True), name="web")
 
     return app

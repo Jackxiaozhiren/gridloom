@@ -55,7 +55,7 @@ def test_run_reports_spec_errors_with_step(tmp_path, capsys):
 
 
 def test_bench_runs_a_small_suite(capsys):
-    code = main(["bench", "--rows", "300", "--repeat", "1", "--warmup", "0"])
+    code = main(["bench", "--mode", "perf", "--rows", "300", "--repeat", "1", "--warmup", "0"])
     out = capsys.readouterr().out
     assert code == 0
     assert "ingest" in out and "pivot" in out
@@ -102,8 +102,10 @@ def test_run_exports_offline_report_and_analysis(tmp_path, capsys):
     assert '"rows": 3' in out
 
 
-def test_bench_entrypoint_reserves_phase5(capsys):
-    code = main(["bench", "--rows", "200", "--repeat", "1", "--warmup", "0"])
+def test_bench_offline_limit(tmp_path, capsys):
+    code = main(["bench", "--mode", "offline", "--limit", "3", "--output", str(tmp_path)])
     out = capsys.readouterr().out
     assert code == 0
-    assert "Phase 5" in out
+    assert "offline tasks=3" in out
+    assert (tmp_path / "results.json").exists()
+    assert (tmp_path / "summary.md").exists()

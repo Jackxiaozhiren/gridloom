@@ -57,7 +57,8 @@ dev = [
 gridloom = "gridloom.cli:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/gridloom"]
+packages = ["src/gridloom", "benchmarks"]
+artifacts = ["src/gridloom/data/samples/*.csv"]
 
 [tool.ruff]
 line-length = 100

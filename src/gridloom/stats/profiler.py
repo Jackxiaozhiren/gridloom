@@ -134,13 +134,7 @@ def _base_metrics(name: str, values: Sequence[Any]) -> dict[str, Any]:
     }
 
 
-def _leakage_warning(
-    name: str,
-    values: Sequence[Any],
-    target_values: Sequence[Any],
-    metrics: dict[str, Any],
-    rows: int,
-) -> str | None:
+def _structural_warning(name: str, metrics: dict[str, Any], rows: int) -> str | None:
     if metrics["distinct_count"] <= 1 and rows > 1:
         return f"{name}: constant column, no modelling information"
     if rows > 20 and metrics["unique_ratio"] > 0.95:
@@ -149,11 +143,21 @@ def _leakage_warning(
         )
         if looks_like_key:
             return f"{name}: near-unique key ({metrics['unique_ratio']:.1%}), likely identifier"
+    return None
 
+
+def _leakage_warning(
+    name: str,
+    values: Sequence[Any],
+    target_values: Sequence[Any],
+    metrics: dict[str, Any],
+    rows: int,
+) -> str | None:
     left = _numeric(values)
     right = _numeric(target_values)
     if left.size >= 3 and right.size == left.size and np.std(right) > 0:
-        correlation = float(np.corrcoef(left, right)[0, 1])
+        with np.errstate(invalid="ignore", divide="ignore"):
+            correlation = float(np.corrcoef(left, right)[0, 1])
         if np.isfinite(correlation) and abs(correlation) > 0.99:
             return f"{name}: |correlation|={correlation:.4f} with target (leakage risk)"
 
@@ -201,6 +205,10 @@ def profile_records(
             message = f"{name}: {metric['missing_ratio']:.1%} missing values"
             warnings[name].append(message)
             dataset_warnings.append(message)
+        structural = _structural_warning(name, metric, row_count)
+        if structural:
+            warnings[name].append(structural)
+            dataset_warnings.append(structural)
 
     if target and target in rows:
         target_values = rows[target]
