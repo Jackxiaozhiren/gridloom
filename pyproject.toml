@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "gridloom"
-version = "0.2.0.dev0"
+version = "0.1.0"
 description = "Gridloom - an open-source, local-first AI workbench for tabular analysis and predictive modeling."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -58,7 +58,13 @@ gridloom = "gridloom.cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/gridloom", "benchmarks"]
-artifacts = ["src/gridloom/data/samples/*.csv"]
+artifacts = ["src/gridloom/data/samples/*.csv", "src/gridloom/web_dist/**"]
+
+[tool.hatch.build.targets.sdist]
+artifacts = ["src/gridloom/web_dist/**"]
+
+[tool.hatch.build.hooks.custom]
+path = "hatch_build.py"
 
 [tool.ruff]
 line-length = 100

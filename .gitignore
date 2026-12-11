@@ -30,6 +30,7 @@ frontend/playwright-report/
 
 # Local working data
 benchmarks/results/
+src/gridloom/web_dist/
 /data/
 .pytest-tmp*/
 .workbuddy/
