@@ -5654,7 +5654,7 @@
       },
       "posthoc": [
         {
-          "adjusted_p_value": NaN,
+          "adjusted_p_value": null,
           "ci_high": 1.044605307968789,
           "ci_low": 0.9553946920312111,
           "correction": "benjamini-hochberg",
@@ -5667,7 +5667,7 @@
           "statistic": 1658503.0
         },
         {
-          "adjusted_p_value": NaN,
+          "adjusted_p_value": null,
           "ci_high": -0.5534728942504993,
           "ci_low": -0.6440635187375746,
           "correction": "benjamini-hochberg",
@@ -5680,7 +5680,7 @@
           "statistic": 312896.0
         },
         {
-          "adjusted_p_value": NaN,
+          "adjusted_p_value": null,
           "ci_high": -0.27024345173864994,
           "ci_low": -0.5540565164551089,
           "correction": "benjamini-hochberg",
@@ -5693,7 +5693,7 @@
           "statistic": 24951.0
         },
         {
-          "adjusted_p_value": NaN,
+          "adjusted_p_value": null,
           "ci_high": 0.19578712694965072,
           "ci_low": -0.10333777151686996,
           "correction": "benjamini-hochberg",
@@ -5706,7 +5706,7 @@
           "statistic": 39767.0
         },
         {
-          "adjusted_p_value": NaN,
+          "adjusted_p_value": null,
           "ci_high": 1.142923980576921,
           "ci_low": 0.857076019423079,
           "correction": "benjamini-hochberg",
@@ -5719,7 +5719,7 @@
           "statistic": 83622.0
         },
         {
-          "adjusted_p_value": NaN,
+          "adjusted_p_value": null,
           "ci_high": -0.9550643584588935,
           "ci_low": -1.0449356415411066,
           "correction": "benjamini-hochberg",
@@ -5732,7 +5732,7 @@
           "statistic": 0.0
         },
         {
-          "adjusted_p_value": NaN,
+          "adjusted_p_value": null,
           "ci_high": -0.8582094754538097,
           "ci_low": -1.1417905245461903,
           "correction": "benjamini-hochberg",
@@ -5745,7 +5745,7 @@
           "statistic": 0.0
         },
         {
-          "adjusted_p_value": NaN,
+          "adjusted_p_value": null,
           "ci_high": -0.8505478046975598,
           "ci_low": -1.1494521953024404,
           "correction": "benjamini-hochberg",
@@ -5758,7 +5758,7 @@
           "statistic": 0.0
         },
         {
-          "adjusted_p_value": NaN,
+          "adjusted_p_value": null,
           "ci_high": 0.14280877359592256,
           "ci_low": -0.14280877359592256,
           "correction": "benjamini-hochberg",
@@ -5766,12 +5766,12 @@
           "n_a": 1309,
           "n_b": 66,
           "name": "mann_whitney_u",
-          "p_value": NaN,
+          "p_value": null,
           "reason": "normality A: fewer than three distinct values; normality B: fewer than three distinct values; variance: Levene numerically unstable for tied/discrete values",
           "statistic": 43197.0
         },
         {
-          "adjusted_p_value": NaN,
+          "adjusted_p_value": null,
           "ci_high": 0.2689566670961633,
           "ci_low": -0.015067704112543462,
           "correction": "benjamini-hochberg",
@@ -5784,7 +5784,7 @@
           "statistic": 46473.5
         },
         {
-          "adjusted_p_value": NaN,
+          "adjusted_p_value": null,
           "ci_high": 0.7638247978500016,
           "ci_low": 0.46449905809367575,
           "correction": "benjamini-hochberg",
@@ -5797,7 +5797,7 @@
           "statistic": 59611.0
         },
         {
-          "adjusted_p_value": NaN,
+          "adjusted_p_value": null,
           "ci_high": 1.1430289056168335,
           "ci_low": 0.8569710943831665,
           "correction": "benjamini-hochberg",
@@ -5810,7 +5810,7 @@
           "statistic": 81246.0
         },
         {
-          "adjusted_p_value": NaN,
+          "adjusted_p_value": null,
           "ci_high": 0.6233130740563946,
           "ci_low": 0.21947299559534644,
           "correction": "benjamini-hochberg",
@@ -5823,7 +5823,7 @@
           "statistic": 2857.0
         },
         {
-          "adjusted_p_value": NaN,
+          "adjusted_p_value": null,
           "ci_high": 1.1969837921008877,
           "ci_low": 0.8030162078991124,
           "correction": "benjamini-hochberg",
@@ -5836,7 +5836,7 @@
           "statistic": 4422.0
         },
         {
-          "adjusted_p_value": NaN,
+          "adjusted_p_value": null,
           "ci_high": 1.2026477243581952,
           "ci_low": 0.7973522756418048,
           "correction": "benjamini-hochberg",

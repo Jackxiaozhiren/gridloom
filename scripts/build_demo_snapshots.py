@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from collections import defaultdict
 from dataclasses import asdict, dataclass
 from datetime import date, timedelta
@@ -43,6 +44,16 @@ TASKS: dict[str, TaskSpec] = {
     "credit_default": TaskSpec(("defaulted", "credit_score"), "defaulted", "credit_score"),
     "saas_retention": TaskSpec(("plan", "mrr"), "churned", "mrr"),
 }
+
+
+def _json_safe(value: Any) -> Any:
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    if isinstance(value, dict):
+        return {str(key): _json_safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(item) for item in value]
+    return value
 
 
 def _columns(table: Table) -> dict[str, list[Any]]:
@@ -156,7 +167,9 @@ def build_snapshots(out_dir: Path = OUTPUT_DIR) -> tuple[dict[str, Path], dict[s
         }
         target = out_dir / f"{name}.json"
         target.write_text(
-            json.dumps(snapshot, ensure_ascii=False, sort_keys=True, indent=2),
+            json.dumps(
+                _json_safe(snapshot), ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False
+            ),
             encoding="utf-8",
         )
         written[name] = target
