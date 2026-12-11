@@ -2,18 +2,39 @@
   "engine_version": "0.2.0.dev0",
   "files": {
     "credit_default": {
-      "bytes": 32006,
-      "sha256": "05b3cbe9a9917b61dba4add0630c7e1d3020b21920582efbde462ae405dfff8f"
+      "bytes": 166471,
+      "sha256": "1307435a6035068b48f537a36a182b1cdf2e670dce4f63acfc5987a0097b8bc6"
     },
     "ecommerce_orders": {
-      "bytes": 154419,
-      "sha256": "a3100cd66526e2ca3e8feb27d7b94a5efe8cd962452bc8936236ee5cc3f62516"
+      "bytes": 219808,
+      "sha256": "62270819df0f82d2ef464ce4d2d94af809a67b9873b31bff956e2d1b0dba43c4"
     },
     "saas_retention": {
-      "bytes": 37220,
-      "sha256": "d3c446317227eb7fd1f5b5cdd56139c197f245d9f1f95aa1fb47d4f0df73556c"
+      "bytes": 174415,
+      "sha256": "b590322890ecc972d13c6b7660c2c69d61e15a36f9d1e48b60ef9bc212110949"
     }
   },
   "generator": "scripts/build_demo_snapshots.py",
-  "reproduce_command": "uv run python scripts/build_demo_snapshots.py"
+  "parquet_files": {
+    "credit_default": {
+      "bytes": 63636,
+      "path": "demo/credit_default.parquet",
+      "rows": 4000,
+      "sha256": "72ccf556706d1c9b47e0f6ad5346a198449f3c4555fb4a2261c4ff4ba0b64530"
+    },
+    "ecommerce_orders": {
+      "bytes": 52545,
+      "path": "demo/ecommerce_orders.parquet",
+      "rows": 4100,
+      "sha256": "560c2ab2a748475b8e7010d9b0c4ed6817ac2faea625bc31212807cc446beef5"
+    },
+    "saas_retention": {
+      "bytes": 19080,
+      "path": "demo/saas_retention.parquet",
+      "rows": 4000,
+      "sha256": "481ce78d809f8af08751cbc5d1932fb3b92da30bd0c18a655eccdedd26d48113"
+    }
+  },
+  "reproduce_command": "uv run python scripts/build_demo_snapshots.py",
+  "target_coverage": 0.9
 }

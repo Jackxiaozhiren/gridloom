@@ -16,6 +16,9 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
+import pyarrow as pa
+import pyarrow.parquet as pq
+
 from gridloom import __version__
 from gridloom.engine.table import Table
 from gridloom.io import load_table
@@ -24,6 +27,7 @@ from gridloom.stats import compare_groups, compare_two_samples, fit_model, forec
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLE_DIR = ROOT / "src" / "gridloom" / "data" / "samples"
 OUTPUT_DIR = ROOT / "frontend" / "src" / "demo" / "snapshots"
+PARQUET_DIR = ROOT / "frontend" / "public" / "demo"
 REPRODUCE = "uv run python scripts/build_demo_snapshots.py"
 
 
@@ -114,7 +118,7 @@ def build_snapshot(name: str, source: Path) -> dict[str, Any]:
     series, series_note = _series(table, task.forecast)
     forecast_result = forecast(series, season_length=12, coverage=0.90)
     model_result = fit_model(_columns(table), task.model, max_shap_rows=20)
-    profile = profile_records(_columns(table))
+    profile = profile_records(_columns(table), task.model)
     return {
         "dataset": name,
         "source_file": source.name,
@@ -124,6 +128,7 @@ def build_snapshot(name: str, source: Path) -> dict[str, Any]:
         "forecast": {
             "series_note": series_note,
             "series_length": len(series),
+            "target_coverage": forecast_result.target_coverage,
             "result": asdict(forecast_result),
         },
         "model": model_result.as_dict(),
@@ -135,8 +140,20 @@ def build_snapshot(name: str, source: Path) -> dict[str, Any]:
 def build_snapshots(out_dir: Path = OUTPUT_DIR) -> tuple[dict[str, Path], dict[str, Any]]:
     out_dir.mkdir(parents=True, exist_ok=True)
     written: dict[str, Path] = {}
+    PARQUET_DIR.mkdir(parents=True, exist_ok=True)
+    parquet_files: dict[str, dict[str, object]] = {}
     for name in TASKS:
-        snapshot = build_snapshot(name, SAMPLE_DIR / f"{name}.csv")
+        source = SAMPLE_DIR / f"{name}.csv"
+        snapshot = build_snapshot(name, source)
+        table = load_table(source)
+        parquet_path = PARQUET_DIR / f"{name}.parquet"
+        pq.write_table(pa.Table.from_pylist(table.records()), parquet_path, compression="zstd")
+        parquet_files[name] = {
+            "path": f"demo/{parquet_path.name}",
+            "sha256": hashlib.sha256(parquet_path.read_bytes()).hexdigest(),
+            "bytes": parquet_path.stat().st_size,
+            "rows": len(table),
+        }
         target = out_dir / f"{name}.json"
         target.write_text(
             json.dumps(snapshot, ensure_ascii=False, sort_keys=True, indent=2),
@@ -148,6 +165,8 @@ def build_snapshots(out_dir: Path = OUTPUT_DIR) -> tuple[dict[str, Path], dict[s
         "engine_version": __version__,
         "reproduce_command": REPRODUCE,
         "generator": "scripts/build_demo_snapshots.py",
+        "target_coverage": 0.90,
+        "parquet_files": parquet_files,
         "files": {
             name: {
                 "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
@@ -173,6 +192,11 @@ def main() -> None:
     print(f"engine_version={manifest['engine_version']}")
     for name, payload in manifest["files"].items():
         print(f"snapshot {name} sha256={payload['sha256']}")
+    for name, payload in manifest["parquet_files"].items():
+        print(
+            f"parquet {name}: {payload['bytes']} bytes rows={payload['rows']} "
+            f"sha256={payload['sha256']}"
+        )
 
     for name in TASKS:
         payload = json.loads((OUTPUT_DIR / f"{name}.json").read_text(encoding="utf-8"))

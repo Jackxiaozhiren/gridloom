@@ -157,12 +157,29 @@ def _leakage_warning(
         if np.isfinite(correlation) and abs(correlation) > 0.99:
             return f"{name}: |correlation|={correlation:.4f} with target (leakage risk)"
 
-    left_text = [str(value) for value in _present(values)]
-    right_text = [str(value) for value in _present(target_values)]
-    if left_text and len(left_text) == len(right_text):
+    pairs = [
+        (value, target)
+        for value, target in zip(values, target_values, strict=False)
+        if value is not None and target is not None and str(value) != "" and str(target) != ""
+    ]
+    if pairs:
+        left_text = [str(value).strip().lower() for value, _ in pairs]
+        right_text = [str(target).strip().lower() for _, target in pairs]
         agreement = float(np.mean([a == b for a, b in zip(left_text, right_text, strict=False)]))
         if agreement > 0.99:
             return f"{name}: {agreement:.1%} agreement with target (leakage risk)"
+        if len(set(left_text)) >= 2 and len(set(right_text)) >= 2:
+            matrix = np.zeros((len(set(left_text)), len(set(right_text))), dtype=float)
+            row_index = {value: index for index, value in enumerate(sorted(set(left_text)))}
+            col_index = {value: index for index, value in enumerate(sorted(set(right_text)))}
+            for left_value, right_value in zip(left_text, right_text, strict=False):
+                matrix[row_index[left_value], col_index[right_value]] += 1
+            if matrix.shape[0] > 1 and matrix.shape[1] > 1 and matrix.sum() > 0:
+                chi2 = float(scipy_stats.chi2_contingency(matrix)[0])
+                denominator = matrix.sum() * min(matrix.shape[0] - 1, matrix.shape[1] - 1)
+                v = float(np.sqrt(chi2 / denominator)) if denominator else 0.0
+                if v > 0.99:
+                    return f"{name}: Cramer's V={v:.4f} with target (leakage risk)"
     return None
 
 

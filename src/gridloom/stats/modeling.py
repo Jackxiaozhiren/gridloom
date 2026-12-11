@@ -15,6 +15,7 @@ import numpy as np
 import pandas as pd
 import shap
 from lightgbm import LGBMClassifier, LGBMRegressor
+from scipy import stats as scipy_stats
 from sklearn.metrics import accuracy_score, f1_score, r2_score
 from sklearn.model_selection import KFold, StratifiedKFold
 
@@ -106,6 +107,26 @@ def suspect_leakage(frame: Mapping[str, Sequence[Any]], target: str) -> tuple[st
             correlation = float(np.corrcoef(left, right)[0, 1])
             if np.isfinite(correlation) and abs(correlation) > 0.999:
                 warnings.append(f"{name}: |correlation|={correlation:.4f} with target")
+            continue
+        pairs = [
+            (value, target)
+            for value, target in zip(values, target_raw, strict=False)
+            if value is not None and target is not None
+        ]
+        if pairs:
+            left_text = [str(value).strip().lower() for value, _ in pairs]
+            right_text = [str(target).strip().lower() for _, target in pairs]
+            if len(set(left_text)) >= 2 and len(set(right_text)) >= 2:
+                matrix = np.zeros((len(set(left_text)), len(set(right_text))), dtype=float)
+                rows = {value: index for index, value in enumerate(sorted(set(left_text)))}
+                cols = {value: index for index, value in enumerate(sorted(set(right_text)))}
+                for left_value, right_value in zip(left_text, right_text, strict=False):
+                    matrix[rows[left_value], cols[right_value]] += 1
+                chi2 = float(scipy_stats.chi2_contingency(matrix)[0])
+                denominator = matrix.sum() * min(matrix.shape[0] - 1, matrix.shape[1] - 1)
+                v = float(np.sqrt(chi2 / denominator)) if denominator else 0.0
+                if v > 0.99:
+                    warnings.append(f"{name}: Cramer's V={v:.4f} with target (leakage risk)")
     return tuple(warnings)
 
 

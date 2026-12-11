@@ -7,11 +7,10 @@ rejects even trivial deviations when n is large.
 
 from __future__ import annotations
 
+import warnings
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import Any
-
-import warnings
 
 import numpy as np
 from scipy import stats as scipy_stats

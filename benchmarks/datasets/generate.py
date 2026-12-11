@@ -103,7 +103,7 @@ DATASETS = {
 }
 
 
-def write_datasets(out_dir: Path, count: int = 400, seed: int = SEED) -> list[Path]:
+def write_datasets(out_dir: Path, count: int = 4000, seed: int = SEED) -> list[Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []
     for filename, generator in DATASETS.items():
@@ -120,7 +120,7 @@ def write_datasets(out_dir: Path, count: int = 400, seed: int = SEED) -> list[Pa
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate dirty benchmark datasets")
     parser.add_argument("--out", type=Path, default=Path(__file__).parent)
-    parser.add_argument("--rows", type=int, default=400)
+    parser.add_argument("--rows", type=int, default=4000)
     parser.add_argument("--seed", type=int, default=SEED)
     args = parser.parse_args()
     for path in write_datasets(args.out, args.rows, args.seed):
