@@ -38,8 +38,8 @@ class GroupTestResult:
 
 
 def _clean(values: Sequence[Any] | np.ndarray[Any, Any]) -> np.ndarray:
-    array = np.asarray(values, dtype=float)
-    return array[~np.isnan(array)]
+    array = np.asarray(values, dtype=np.float64)
+    return np.asarray(array[~np.isnan(array)], dtype=np.float64)
 
 
 def benjamini_hochberg(p_values: Sequence[float], alpha: float = 0.05) -> tuple[float, ...]:
